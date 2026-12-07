@@ -82,3 +82,17 @@ npm run dev                   # http://localhost:5173
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
 - [ ] Stage 11: authentication with JWT
+
+## Stage 10 checklist
+
+| ID | Requirement | Where (permalink) | How to check |
+|---|---|---|---|
+| S10-R1 | three tables with primary and foreign keys | [database/schema.sql#L18-L45](https://github.com/andreiipisau/PisauAndreiCatalin-ProiectTW/blob/91fb4b59200569bedcb411dc69ef38602d327b6c/database/schema.sql#L18-L45) | read |
+| S10-R2 | data survives server and container restart | [docker-compose.yml#L19](https://github.com/andreiipisau/PisauAndreiCatalin-ProiectTW/blob/91fb4b59200569bedcb411dc69ef38602d327b6c/docker-compose.yml#L19) (volume `db_data`) | restart, refresh |
+| S10-R3 | list shows the category name via JOIN | [backend/src/routes/tichete.js#L11-L16](https://github.com/andreiipisau/PisauAndreiCatalin-ProiectTW/blob/91fb4b59200569bedcb411dc69ef38602d327b6c/backend/src/routes/tichete.js#L11-L16) (`SELECT_TICHET`) | open the list |
+| S10-R4 | add, edit, toggle, delete from the UI | [frontend/src/pages/TichetDetaliuPage.jsx#L39-L53](https://github.com/andreiipisau/PisauAndreiCatalin-ProiectTW/blob/91fb4b59200569bedcb411dc69ef38602d327b6c/frontend/src/pages/TichetDetaliuPage.jsx#L39-L53), [#L124-L131](https://github.com/andreiipisau/PisauAndreiCatalin-ProiectTW/blob/91fb4b59200569bedcb411dc69ef38602d327b6c/frontend/src/pages/TichetDetaliuPage.jsx#L124-L131) | try each |
+| S10-R5 | no SQL built from client values | [backend/src/routes/tichete.js](https://github.com/andreiipisau/PisauAndreiCatalin-ProiectTW/blob/91fb4b59200569bedcb411dc69ef38602d327b6c/backend/src/routes/tichete.js) (all queries use `?`) | search for `${` in queries |
+| S10-R6 | `.env` not on GitHub, app user is not root | [.gitignore](https://github.com/andreiipisau/PisauAndreiCatalin-ProiectTW/blob/91fb4b59200569bedcb411dc69ef38602d327b6c/.gitignore), [backend/.env.example](https://github.com/andreiipisau/PisauAndreiCatalin-ProiectTW/blob/91fb4b59200569bedcb411dc69ef38602d327b6c/backend/.env.example) | repo file list |
+| S10-R7 | compose up starts the DB, down -v resets it | [docker-compose.yml](https://github.com/andreiipisau/PisauAndreiCatalin-ProiectTW/blob/91fb4b59200569bedcb411dc69ef38602d327b6c/docker-compose.yml) | run both |
+| S10-R8 | README Stage 10 section + AI log | [README.md](https://github.com/andreiipisau/PisauAndreiCatalin-ProiectTW/blob/91fb4b59200569bedcb411dc69ef38602d327b6c/README.md), `ai-log/etapa-10.md` | read |
+| S10-R9 | commit "Stage 10" pushed | [91fb4b5](https://github.com/andreiipisau/PisauAndreiCatalin-ProiectTW/commit/91fb4b59200569bedcb411dc69ef38602d327b6c) | commit history |
