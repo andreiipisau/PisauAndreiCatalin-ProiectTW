@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import ticheteRouter from "./routes/tichete.js";
 import categoriiRouter from "./routes/categorii.js";
+import authRouter from "./routes/auth.js";
+import { requireAuth } from "./middleware/auth.js";
 
 const app = express();
 
@@ -12,7 +14,10 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
-app.use("/tichete", ticheteRouter);
+app.use("/auth", authRouter);
+
+// Tot ce e sub /tichete cere un token valid
+app.use("/tichete", requireAuth, ticheteRouter);
 app.use("/categorii", categoriiRouter);
 
 app.use((req, res) => {

@@ -35,6 +35,7 @@ Details per stage:
 - Stage 7: Adăugarea formularului controlat cu validare (`TichetForm`), salvarea operațiilor CRUD (`POST`, `PATCH`, `DELETE`) în API și configurarea `tw.json` + `data-testid`. Vezi folderul `ai-log/`.
 - Stage 9: Backend propriu în Node.js și Express (validare pe server, CORS, coduri HTTP). Vezi folderul `ai-log/`.
 - Stage 10: Claude Code — MariaDB în Docker, schema cu chei străine, interogări parametrizate cu JOIN, editare din pagina de detaliu. Vezi `ai-log/etapa-10.md`.
+- Stage 11: Claude Code — înregistrare și autentificare cu bcrypt și JWT, rute protejate, date separate pe utilizatori. Vezi `ai-log/etapa-11.md`.
 
 ## Stage 10: MariaDB and full CRUD
 
@@ -55,6 +56,13 @@ docker compose up -d
 | BOOLEAN column | `rezolvat` |
 | route for the second table | `/categorii` |
 
+## Stage 11: authentication
+
+Register and login with hashed passwords and JWT. Every ticket belongs to a
+user, and the user id always comes from the token, never from the request
+body. Demo accounts: ana@swiftfixit.local and bogdan@swiftfixit.local,
+password parola123.
+
 ## How to run
 
 ```bash
@@ -65,6 +73,7 @@ docker compose up -d          # reset to the test data: docker compose down -v, 
 # 2. backend (terminal 1)
 cd backend
 cp .env.example .env          # DB_USER / DB_PASSWORD / DB_NAME / DB_PORT must match the root .env
+                              # JWT_SECRET: node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 npm install
 npm start                     # API on http://localhost:3001
 
@@ -81,7 +90,8 @@ npm run dev                   # http://localhost:5173
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
-- [ ] Stage 11: authentication with JWT
+- [x] Stage 11: authentication with JWT
+- [ ] Stage 12: Docker Compose
 
 ## Stage 10 checklist
 

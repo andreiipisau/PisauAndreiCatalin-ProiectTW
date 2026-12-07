@@ -1,4 +1,4 @@
--- Schema SwiftFixIT, Etapa 10
+-- Schema SwiftFixIT, Etapa 11
 -- Rulează automat la prima pornire a containerului de MariaDB
 -- (montat în /docker-entrypoint-initdb.d prin docker-compose.yml)
 -- Tabela entității este "tichete"; users și categorii (categorii de echipament) rămân.
@@ -47,12 +47,17 @@ CREATE TABLE tichete (
 -- Date inițiale
 INSERT INTO categorii (nume) VALUES ('PC'), ('Laptop'), ('Server'), ('Periferice');
 
--- Etapa 10: utilizator demo; autentificarea vine în Etapa 11 (parola nu este folosită încă)
-INSERT INTO users (id, nume, email, parola_hash)
-VALUES (1, 'Utilizator Demo', 'demo@swiftfixit.local', 'not-set-until-s11');
+-- Utilizatori demo, parola pentru amândoi: parola123 (hash bcrypt, cost 10)
+INSERT INTO users (id, nume, email, parola_hash) VALUES
+  (1, 'Ana Demo', 'ana@swiftfixit.local',
+   '$2b$10$a8jVTV3IRlUsE4tkcJdj1ecDKa.hcYKahus./QVRj6G82a6IwHi8C'),
+  (2, 'Bogdan Demo', 'bogdan@swiftfixit.local',
+   '$2b$10$a8jVTV3IRlUsE4tkcJdj1ecDKa.hcYKahus./QVRj6G82a6IwHi8C');
 
+-- Tichete diferite pentru fiecare utilizator, ca separarea datelor să se vadă
 INSERT INTO tichete (user_id, categorie_id, titlu, rezolvat, eticheta) VALUES
   (1, 2, 'Înlocuire display laptop Dell', FALSE, 'hardware'),
   (1, 1, 'Instalare Windows 11', TRUE, 'software'),
   (1, 4, 'Configurare router Wi-Fi', FALSE, 'retea'),
-  (1, NULL, 'Tichet fără categorie', FALSE, 'hardware');
+  (2, 3, 'Backup server nu mai rulează', FALSE, 'software'),
+  (2, NULL, 'Cablu de rețea defect', FALSE, 'retea');

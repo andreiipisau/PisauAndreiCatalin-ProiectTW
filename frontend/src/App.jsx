@@ -1,17 +1,28 @@
 import { Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout.jsx";
+import ProtectedRoute from "./auth/ProtectedRoute.jsx";
 import TichetePage from "./pages/TichetePage.jsx";
 import TichetDetaliuPage from "./pages/TichetDetaliuPage.jsx";
 import DesprePage from "./pages/DesprePage.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
+import RegisterPage from "./pages/RegisterPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route path="/" element={<TichetePage />} />
-        <Route path="/tichete/:id" element={<TichetDetaliuPage />} />
+        {/* Publice */}
         <Route path="/despre" element={<DesprePage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+
+        {/* Private: doar pentru utilizatori autentificați */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/" element={<TichetePage />} />
+          <Route path="/tichete/:id" element={<TichetDetaliuPage />} />
+        </Route>
+
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
