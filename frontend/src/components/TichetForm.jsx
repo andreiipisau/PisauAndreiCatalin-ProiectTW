@@ -3,10 +3,21 @@ import { ETICHETE } from "../constants.js";
 import styles from "./TichetForm.module.css";
 
 const TITLU_MAX = 100;
+const GOL = { titlu: "", eticheta: "hardware", categorie_id: null, rezolvat: false };
 
-export default function TichetForm({ onAdd }) {
-  const [titlu, setTitlu] = useState("");
-  const [eticheta, setEticheta] = useState("hardware");
+// Folosit și la adăugare (pagina cu lista), și la editare (pagina de detaliu).
+export default function TichetForm({
+  categorii = [],
+  initial = GOL,
+  onSubmit,
+  submitLabel = "Adaugă",
+  resetDupaSalvare = true,
+  arataStatus = false,
+}) {
+  const [titlu, setTitlu] = useState(initial.titlu);
+  const [eticheta, setEticheta] = useState(initial.eticheta);
+  const [categorieId, setCategorieId] = useState(initial.categorie_id);
+  const [rezolvat, setRezolvat] = useState(initial.rezolvat);
   const [eroare, setEroare] = useState("");
   const [trimite, setTrimite] = useState(false);
 
@@ -28,9 +39,18 @@ export default function TichetForm({ onAdd }) {
     setEroare("");
     setTrimite(true);
     try {
-      await onAdd({ titlu: titlu.trim(), eticheta, rezolvat: false });
-      setTitlu("");
-      setEticheta("hardware");
+      await onSubmit({
+        titlu: titlu.trim(),
+        eticheta,
+        categorie_id: categorieId,
+        rezolvat,
+      });
+      if (resetDupaSalvare) {
+        setTitlu(GOL.titlu);
+        setEticheta(GOL.eticheta);
+        setCategorieId(GOL.categorie_id);
+        setRezolvat(GOL.rezolvat);
+      }
     } catch (err) {
       setEroare(err.message);
     } finally {
@@ -68,6 +88,37 @@ export default function TichetForm({ onAdd }) {
         </select>
       </label>
 
+      <label>
+        Categorie echipament
+        {/* valorile din select sunt text; se convertesc înapoi în număr sau null */}
+        <select
+          value={categorieId ?? ""}
+          onChange={(e) =>
+            setCategorieId(e.target.value === "" ? null : Number(e.target.value))
+          }
+          data-testid="form-categorie_id"
+        >
+          <option value="">Fără categorie</option>
+          {categorii.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.nume}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      {arataStatus && (
+        <label className={styles.checkbox}>
+          <input
+            type="checkbox"
+            checked={rezolvat}
+            onChange={(e) => setRezolvat(e.target.checked)}
+            data-testid="form-rezolvat"
+          />
+          Rezolvat
+        </label>
+      )}
+
       {eroare && (
         <p className="error" data-testid="form-error">
           {eroare}
@@ -75,7 +126,7 @@ export default function TichetForm({ onAdd }) {
       )}
 
       <button type="submit" className="btn" disabled={trimite} data-testid="form-submit">
-        {trimite ? "Se salvează..." : "Adaugă"}
+        {trimite ? "Se salvează..." : submitLabel}
       </button>
     </form>
   );

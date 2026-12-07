@@ -2,5 +2,6 @@
   "resource": "tichete",
   "title": "titlu",
   "done": "rezolvat",
-  "sample": { "eticheta": "hardware" }
+  "sample": { "eticheta": "hardware", "categorie_id": 1 },
+  "categories": "categorii"
 }

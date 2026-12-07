@@ -28,6 +28,11 @@ export default function TichetCard({ tichet, onToggle, onDelete }) {
           <span className={`badge badge-${tichet.eticheta}`}>
             {ETICHETE_AFISARE[tichet.eticheta] ?? tichet.eticheta}
           </span>
+          {tichet.categorie_nume && (
+            <span className={styles.categorie} data-testid="item-categorie">
+              {tichet.categorie_nume}
+            </span>
+          )}
         </div>
       </div>
       <button

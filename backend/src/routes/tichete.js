@@ -1,80 +1,109 @@
 import { Router } from "express";
+import { pool } from "../db.js";
 import { parseId, valideazaTichet } from "../validation.js";
 
 const router = Router();
 
-let tichete = [
-  {
-    id: 1,
-    titlu: "Înlocuire display laptop Dell",
-    rezolvat: false,
-    eticheta: "hardware",
-  },
-  {
-    id: 2,
-    titlu: "Instalare Windows 11",
-    rezolvat: true,
-    eticheta: "software",
-  },
-  {
-    id: 3,
-    titlu: "Configurare router Wi-Fi",
-    rezolvat: false,
-    eticheta: "retea",
-  },
-];
+// Etapa 10: utilizator demo fix. În Etapa 11 este înlocuit cu id-ul din token.
+const DEMO_USER_ID = 1;
 
-let nextId = 4;
+// JOIN cu categorii, ca răspunsul să conțină și numele categoriei
+const SELECT_TICHET = `
+  SELECT t.id, t.titlu, t.rezolvat, t.eticheta, t.categorie_id,
+         c.nume AS categorie_nume, t.created_at
+  FROM tichete t
+  LEFT JOIN categorii c ON c.id = t.categorie_id
+`;
 
-function gasesteIndex(req, res) {
+// MariaDB întoarce BOOLEAN ca 0 sau 1
+function mapTichet(row) {
+  return { ...row, rezolvat: Boolean(row.rezolvat) };
+}
+
+async function getTichet(id, userId) {
+  const [rows] = await pool.query(
+    `${SELECT_TICHET} WHERE t.id = ? AND t.user_id = ?`,
+    [id, userId]
+  );
+  return rows.length ? mapTichet(rows[0]) : null;
+}
+
+// Validează :id și încarcă tichetul, sau răspunde cu 400 / 404
+async function loadTichet(req, res) {
   const id = parseId(req.params.id);
   if (!id) {
     res.status(400).json({ error: "Id invalid" });
-    return -1;
+    return null;
   }
-  const index = tichete.findIndex((t) => t.id === id);
-  if (index === -1) {
+  const tichet = await getTichet(id, DEMO_USER_ID);
+  if (!tichet) {
     res.status(404).json({ error: "Tichetul nu există" });
-    return -1;
+    return null;
   }
-  return index;
+  return tichet;
 }
 
-router.get("/", (req, res) => {
-  res.json(tichete);
+// GET /tichete
+router.get("/", async (req, res) => {
+  const [rows] = await pool.query(
+    `${SELECT_TICHET} WHERE t.user_id = ? ORDER BY t.rezolvat ASC, t.created_at DESC, t.id DESC`,
+    [DEMO_USER_ID]
+  );
+  res.json(rows.map(mapTichet));
 });
 
-router.get("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
-  res.json(tichete[index]);
+// GET /tichete/:id
+router.get("/:id", async (req, res) => {
+  const tichet = await loadTichet(req, res);
+  if (tichet) res.json(tichet);
 });
 
-router.post("/", (req, res) => {
+// POST /tichete
+router.post("/", async (req, res) => {
   const { erori, date } = valideazaTichet(req.body ?? {});
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
   }
-  const tichet = { id: nextId++, ...date };
-  tichete.push(tichet);
-  res.status(201).json(tichet);
+  // Semnele de întrebare țin datele în afara textului SQL: fără SQL injection
+  const [result] = await pool.query(
+    `INSERT INTO tichete (user_id, categorie_id, titlu, rezolvat, eticheta)
+     VALUES (?, ?, ?, ?, ?)`,
+    [DEMO_USER_ID, date.categorie_id, date.titlu, date.rezolvat, date.eticheta]
+  );
+  res.status(201).json(await getTichet(result.insertId, DEMO_USER_ID));
 });
 
-router.patch("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
+// PATCH /tichete/:id (modificare parțială)
+router.patch("/:id", async (req, res) => {
+  const tichet = await loadTichet(req, res);
+  if (!tichet) return;
+
   const { erori, date } = valideazaTichet(req.body ?? {}, { partial: true });
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
   }
-  tichete[index] = { ...tichete[index], ...date };
-  res.json(tichete[index]);
+
+  const coloane = Object.keys(date); // doar câmpurile acceptate de valideazaTichet
+  if (coloane.length === 0) {
+    return res.status(400).json({ error: "Nimic de actualizat" });
+  }
+
+  const set = coloane.map((col) => `${col} = ?`).join(", ");
+  await pool.query(
+    `UPDATE tichete SET ${set} WHERE id = ? AND user_id = ?`,
+    [...coloane.map((col) => date[col]), tichet.id, DEMO_USER_ID]
+  );
+  res.json(await getTichet(tichet.id, DEMO_USER_ID));
 });
 
-router.delete("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
-  tichete.splice(index, 1);
+// DELETE /tichete/:id
+router.delete("/:id", async (req, res) => {
+  const tichet = await loadTichet(req, res);
+  if (!tichet) return;
+  await pool.query("DELETE FROM tichete WHERE id = ? AND user_id = ?", [
+    tichet.id,
+    DEMO_USER_ID,
+  ]);
   res.status(204).end();
 });
 

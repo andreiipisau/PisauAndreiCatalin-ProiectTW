@@ -34,3 +34,7 @@ export function updateTichet(id, changes) {
 export function deleteTichet(id) {
   return request(`/tichete/${id}`, { method: "DELETE" });
 }
+
+export function fetchCategorii() {
+  return request("/categorii");
+}

@@ -4,6 +4,7 @@ import TichetForm from "../components/TichetForm.jsx";
 import {
   createTichet,
   deleteTichet,
+  fetchCategorii,
   fetchTichete,
   updateTichet,
 } from "../api.js";
@@ -11,6 +12,7 @@ import styles from "./TichetePage.module.css";
 
 export default function TichetePage() {
   const [tichete, setTichete] = useState([]);
+  const [categorii, setCategorii] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -18,8 +20,15 @@ export default function TichetePage() {
     let ignore = false;
     async function load() {
       try {
-        const data = await fetchTichete();
-        if (!ignore) setTichete(data);
+        // cele două cereri pleacă în paralel
+        const [dateTichete, dateCategorii] = await Promise.all([
+          fetchTichete(),
+          fetchCategorii(),
+        ]);
+        if (!ignore) {
+          setTichete(dateTichete);
+          setCategorii(dateCategorii);
+        }
       } catch (err) {
         if (!ignore) setError(err.message);
       } finally {
@@ -34,7 +43,7 @@ export default function TichetePage() {
 
   async function handleAdd(tichetNou) {
     const creat = await createTichet(tichetNou);
-    setTichete((prev) => [...prev, creat]);
+    setTichete((prev) => [creat, ...prev]); // cele mai noi primele, ca la server
   }
 
   async function handleToggle(id) {
@@ -66,7 +75,7 @@ export default function TichetePage() {
     <div className={styles.grid}>
       <section className="panel">
         <h2>Adaugă tichet</h2>
-        <TichetForm onAdd={handleAdd} />
+        <TichetForm categorii={categorii} onSubmit={handleAdd} />
       </section>
 
       <div className={styles.rightCol}>
