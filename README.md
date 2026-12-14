@@ -36,6 +36,7 @@ Details per stage:
 - Stage 9: Backend propriu în Node.js și Express (validare pe server, CORS, coduri HTTP). Vezi folderul `ai-log/`.
 - Stage 10: Claude Code — MariaDB în Docker, schema cu chei străine, interogări parametrizate cu JOIN, editare din pagina de detaliu. Vezi `ai-log/etapa-10.md`.
 - Stage 11: Claude Code — înregistrare și autentificare cu bcrypt și JWT, rute protejate, date separate pe utilizatori. Vezi `ai-log/etapa-11.md`.
+- Stage 12: Claude — containerizarea întregii aplicații cu Docker Compose (Dockerfile pentru backend, build în doi pași cu nginx pentru frontend). Vezi `ai-log/etapa-12.md`.
 
 ## Stage 10: MariaDB and full CRUD
 
@@ -60,24 +61,40 @@ docker compose up -d
 
 Register and login with hashed passwords and JWT. Every ticket belongs to a
 user, and the user id always comes from the token, never from the request
-body. Demo accounts: ana@swiftfixit.local and bogdan@swiftfixit.local,
+body. Demo accounts: marina@swiftfixit.local and bogdan@swiftfixit.local,
 password parola123.
+
+## Stage 12: Docker Compose
+
+The whole app runs with one command: nginx serves the built frontend,
+Node runs the API, MariaDB keeps the data.
+
+    cp .env.example .env
+    docker compose up --build
+
+App: http://localhost:8080 · API: http://localhost:3001
 
 ## How to run
 
 ```bash
-# 1. database (from the repository root, Docker Desktop must be running)
-cp .env.example .env          # then change the passwords
-docker compose up -d          # reset to the test data: docker compose down -v, then up -d
-
-# 2. backend (terminal 1)
-cd backend
-cp .env.example .env          # DB_USER / DB_PASSWORD / DB_NAME / DB_PORT must match the root .env
+# whole app in Docker (Docker Desktop must be running)
+cp .env.example .env          # then change the passwords and JWT_SECRET
                               # JWT_SECRET: node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+docker compose up --build     # app: http://localhost:8080, API: http://localhost:3001
+docker compose down           # stop, keep the data
+docker compose down -v        # stop and reset the database to the test data
+```
+
+For development with hot reload, run backend and frontend with npm:
+
+```bash
+# backend (terminal 1)
+cd backend
+cp .env.example .env          # DB_HOST=localhost; the DB port must be published in docker-compose.yml
 npm install
 npm start                     # API on http://localhost:3001
 
-# 3. frontend (terminal 2)
+# frontend (terminal 2)
 cd frontend
 cp .env.example .env
 npm install
@@ -91,7 +108,8 @@ npm run dev                   # http://localhost:5173
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
 - [x] Stage 11: authentication with JWT
-- [ ] Stage 12: Docker Compose
+- [x] Stage 12: Docker Compose
+- [ ] Stage 13: final presentation
 
 ## Stage 10 checklist
 
@@ -114,8 +132,8 @@ npm run dev                   # http://localhost:5173
 | S11-R1 | register creates an account; password stored only as a bcrypt hash | [backend/src/routes/auth.js#L27-L54](https://github.com/andreiipisau/PisauAndreiCatalin-ProiectTW/blob/5c6eaaf76d6c3a6e7d8af880e168a1b8883ab389/backend/src/routes/auth.js#L27-L54) | `SELECT parola_hash FROM users` |
 | S11-R2 | wrong login returns 401 with a message that does not say what was wrong | [backend/src/routes/auth.js#L57-L73](https://github.com/andreiipisau/PisauAndreiCatalin-ProiectTW/blob/5c6eaaf76d6c3a6e7d8af880e168a1b8883ab389/backend/src/routes/auth.js#L57-L73) | wrong password, unknown email |
 | S11-R3 | protected route returns 401 without token | [backend/src/app.js#L20](https://github.com/andreiipisau/PisauAndreiCatalin-ProiectTW/blob/5c6eaaf76d6c3a6e7d8af880e168a1b8883ab389/backend/src/app.js#L20), [backend/src/middleware/auth.js](https://github.com/andreiipisau/PisauAndreiCatalin-ProiectTW/blob/5c6eaaf76d6c3a6e7d8af880e168a1b8883ab389/backend/src/middleware/auth.js) | curl without header |
-| S11-R4 | two users see different lists | [backend/src/routes/tichete.js](https://github.com/andreiipisau/PisauAndreiCatalin-ProiectTW/blob/5c6eaaf76d6c3a6e7d8af880e168a1b8883ab389/backend/src/routes/tichete.js) (`req.user.id`) | log in as Ana, then Bogdan |
-| S11-R5 | another user's item gives 404 on read, update and delete | [backend/src/routes/tichete.js#L32-L44](https://github.com/andreiipisau/PisauAndreiCatalin-ProiectTW/blob/5c6eaaf76d6c3a6e7d8af880e168a1b8883ab389/backend/src/routes/tichete.js#L32-L44) (`loadTichet`) | curl with Ana's token on Bogdan's id |
+| S11-R4 | two users see different lists | [backend/src/routes/tichete.js](https://github.com/andreiipisau/PisauAndreiCatalin-ProiectTW/blob/5c6eaaf76d6c3a6e7d8af880e168a1b8883ab389/backend/src/routes/tichete.js) (`req.user.id`) | log in as Marina, then Bogdan |
+| S11-R5 | another user's item gives 404 on read, update and delete | [backend/src/routes/tichete.js#L32-L44](https://github.com/andreiipisau/PisauAndreiCatalin-ProiectTW/blob/5c6eaaf76d6c3a6e7d8af880e168a1b8883ab389/backend/src/routes/tichete.js#L32-L44) (`loadTichet`) | curl with Marina's token on Bogdan's id |
 | S11-R6 | user_id comes only from req.user.id | [backend/src/routes/tichete.js](https://github.com/andreiipisau/PisauAndreiCatalin-ProiectTW/blob/5c6eaaf76d6c3a6e7d8af880e168a1b8883ab389/backend/src/routes/tichete.js) | search for `DEMO_USER_ID`, `req.body.user_id` |
 | S11-R7 | refresh keeps the session, logout closes it | [frontend/src/auth/AuthContext.jsx#L11-L25](https://github.com/andreiipisau/PisauAndreiCatalin-ProiectTW/blob/5c6eaaf76d6c3a6e7d8af880e168a1b8883ab389/frontend/src/auth/AuthContext.jsx#L11-L25) | refresh, then Ieșire |
 | S11-R8 | README Stage 11 section + AI log | [README.md](https://github.com/andreiipisau/PisauAndreiCatalin-ProiectTW/blob/5c6eaaf76d6c3a6e7d8af880e168a1b8883ab389/README.md), `ai-log/etapa-11.md` | read |

@@ -70,7 +70,7 @@ export default function LoginPage() {
       <p className={styles.alt}>
         Nu ai cont? <Link to="/register">Creează unul</Link>
       </p>
-      <p className={styles.demo}>Cont demo: ana@swiftfixit.local / parola123</p>
+      <p className={styles.demo}>Cont demo: marina@swiftfixit.local / parola123</p>
     </section>
   );
 }

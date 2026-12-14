@@ -49,7 +49,7 @@ INSERT INTO categorii (nume) VALUES ('PC'), ('Laptop'), ('Server'), ('Periferice
 
 -- Utilizatori demo, parola pentru amândoi: parola123 (hash bcrypt, cost 10)
 INSERT INTO users (id, nume, email, parola_hash) VALUES
-  (1, 'Ana Demo', 'ana@swiftfixit.local',
+  (1, 'Marina Demo', 'marina@swiftfixit.local',
    '$2b$10$a8jVTV3IRlUsE4tkcJdj1ecDKa.hcYKahus./QVRj6G82a6IwHi8C'),
   (2, 'Bogdan Demo', 'bogdan@swiftfixit.local',
    '$2b$10$a8jVTV3IRlUsE4tkcJdj1ecDKa.hcYKahus./QVRj6G82a6IwHi8C');
